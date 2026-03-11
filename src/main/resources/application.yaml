@@ -10,7 +10,7 @@ spring:
 #        format_sql: true
   ai:
     openai:
-      api-key: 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
+      api-key: <GROQ_API_KEY>
       base-url: https://api.groq.com/openai
       chat:
         options:
