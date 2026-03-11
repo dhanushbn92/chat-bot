@@ -9,13 +9,15 @@ spring:
 #      hibernate:
 #        format_sql: true
   ai:
+    openai:
+      api-key: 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
+      base-url: https://api.groq.com/openai
+      chat:
+        options:
+          model: llama-3.3-70b-versatile
+          temperature: 0.7
     google:
       genai:
-        api-key: AIzaSyAay9KWYDXPq0wUpxF6-lOL-r9ZCxmXp6M
-        chat:
-          options:
-            model: gemini-2.5-flash
-            temperature: 0.7
         embedding:
           api-key: AIzaSyAay9KWYDXPq0wUpxF6-lOL-r9ZCxmXp6M
           options:
@@ -24,6 +26,7 @@ spring:
             options:
               model: gemini-embedding-001
     model:
+      chat: openai
       embedding: google
     vectorstore:
       pgvector:
