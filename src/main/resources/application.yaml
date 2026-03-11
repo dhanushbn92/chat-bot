@@ -9,24 +9,33 @@ spring:
 #      hibernate:
 #        format_sql: true
   ai:
-    ollama:
-      base-url: http://localhost:11434
-      model: gemma2:2b
-      chat:
-        options:
-          temperature: 0.7
-          model: gemma2:2b
-      embedding:
-        options:
-          model: mxbai-embed-large
+    google:
+      genai:
+        api-key: AIzaSyAay9KWYDXPq0wUpxF6-lOL-r9ZCxmXp6M
+        chat:
+          options:
+            model: gemini-2.5-flash
+            temperature: 0.7
+        embedding:
+          api-key: AIzaSyAay9KWYDXPq0wUpxF6-lOL-r9ZCxmXp6M
+          options:
+            model: gemini-embedding-001
+          text:
+            options:
+              model: gemini-embedding-001
     model:
-      embedding: ollama
+      embedding: google
     vectorstore:
       pgvector:
         initialize-schema: true
-        index-type: HNSW
+        #Currently it is NONE since the dimention of embeddings is 3072 and pgvector does not support index
+        #for dimensions greater than 1024. Once pgvector supports index for dimensions greater than 1024,
+        #we can change the index-type to IVFFLAT or HNSW for faster similarity search.
+
+#        Alternative if you want index support later: gemini-embedding-001 supports Matryoshka Representation Learning (MRL) — you can configure it to output fewer dimensions (e.g., 768 or 1024) which would allow using HNSW again. We can set that up if needed.
+        index-type: NONE
         distance-type: COSINE_DISTANCE
-        dimensions: 1024
+        dimensions: 3072
         max-document-batch-size: 10
   servlet:
     multipart:

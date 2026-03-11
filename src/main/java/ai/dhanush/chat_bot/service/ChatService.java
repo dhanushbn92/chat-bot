@@ -37,6 +37,8 @@ public class ChatService {
 
     @Value("classpath:prompts/rag-system-message.txt")
     private Resource ragResource;
+    @Value("classpath:prompts/title-generation-message.txt")
+    private Resource titleGenerationResource;
 
     public String startConversation() {
         String conversationId = UUID.randomUUID().toString();
@@ -94,7 +96,8 @@ public class ChatService {
             if (!conversationTitleMap.containsKey(id) ||
             conversationTitleMap.get(id).title() == null ||
             conversationTitleMap.get(id).title().equalsIgnoreCase("New Chat")) {
-                String title = generateTitleForConversation(chatMemoryRepository.findByConversationId(id));
+                String title = chatMemoryRepository.findByConversationId(id).get(0).getText();
+//                String title = generateTitleForConversation(chatMemoryRepository.findByConversationId(id));
                 conversationTitleMap.put(id, new ConversationWithTitle(id, title));
             }
         });
@@ -103,20 +106,20 @@ public class ChatService {
         return conversationWithTitles;
     }
 
-    private String generateTitleForConversation(List<Message> messages) {
-
-        if (CollectionUtils.isEmpty(messages)) {
-            return "New Chat";
-        }
-        String conversation = messages.stream().map(m -> m.getMessageType().getValue() + ": " + m.getText())
-                .collect(Collectors.joining("\n"));
-
-        return ChatClient.builder(chatModel).build()
-                .prompt()
-                .system("Generate a concise title for this conversation in less than 5 words.")
-                .user("Conversation: " + conversation)
-                .call().content();
-    }
+//    private String generateTitleForConversation(List<Message> messages) {
+//
+//        if (CollectionUtils.isEmpty(messages)) {
+//            return "New Chat";
+//        }
+//        String conversation = messages.stream().map(m -> m.getMessageType().getValue() + ": " + m.getText())
+//                .collect(Collectors.joining("\n"));
+//
+//        return ChatClient.builder(chatModel).build()
+//                .prompt()
+//                .system(titleGenerationResource)
+//                .user("Conversation: " + conversation)
+//                .call().content();
+//    }
 
     public void deleteConversation(String conversationId) {
         chatMemoryRepository.deleteByConversationId(conversationId);

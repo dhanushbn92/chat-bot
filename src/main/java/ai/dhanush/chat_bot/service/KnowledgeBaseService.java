@@ -6,7 +6,6 @@ import ai.dhanush.chat_bot.utils.DocumentUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
@@ -23,7 +22,6 @@ import java.util.UUID;
 public class KnowledgeBaseService {
 
     private final VectorStore vectorStore;
-    private final ChatModel chatModel;
     private final UploadedFileRepository uploadedFileRepository;
 
     private void addDocuments(List<Document> documents) {
@@ -34,7 +32,7 @@ public class KnowledgeBaseService {
     public void addDocuments(Resource resource) {
         String filename = resource.getFilename();
         String docId = UUID.randomUUID().toString();
-        List<Document> documents = DocumentUtils.getDocsFromPdf(resource, chatModel,
+        List<Document> documents = DocumentUtils.getDocsFromPdf(resource,
                 docId, filename);
         addDocuments(documents);
 
