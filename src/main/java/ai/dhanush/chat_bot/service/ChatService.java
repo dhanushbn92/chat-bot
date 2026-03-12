@@ -75,6 +75,14 @@ public class ChatService {
                 .defaultSystem(ragResource)
                 .build();
 
+        if (!conversationTitleMap.containsKey(conversationId)||
+            conversationTitleMap.get(conversationId).title() == null ||
+            conversationTitleMap.get(conversationId).title().equalsIgnoreCase("New Chat")) {
+            String title = generateTitleForConversation(query);
+            conversationTitleMap.put(conversationId, new ConversationWithTitle(conversationId, title));
+        }
+
+
         return chatClient.prompt()
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .user(query)
@@ -91,18 +99,18 @@ public class ChatService {
     }
 
     public List<ConversationWithTitle> getConversationIdWithTile() {
-        List<String> conversationIds = chatMemoryRepository.findConversationIds();
-        conversationIds.forEach(id-> {
-            if (!conversationTitleMap.containsKey(id) ||
-            conversationTitleMap.get(id).title() == null ||
-            conversationTitleMap.get(id).title().equalsIgnoreCase("New Chat")) {
-                String title = chatMemoryRepository.findByConversationId(id).get(0).getText();
+//        List<String> conversationIds = chatMemoryRepository.findConversationIds();
+//        conversationIds.forEach(id-> {
+//            if (!conversationTitleMap.containsKey(id) ||
+//            conversationTitleMap.get(id).title() == null ||
+//            conversationTitleMap.get(id).title().equalsIgnoreCase("New Chat")) {
+//                String title = chatMemoryRepository.findByConversationId(id).get(0).getText();
 //                String title = generateTitleForConversation(chatMemoryRepository.findByConversationId(id));
-                conversationTitleMap.put(id, new ConversationWithTitle(id, title));
-            }
-        });
+//                conversationTitleMap.put(id, new ConversationWithTitle(id, title));
+//            }
+//        });
         List<ConversationWithTitle> conversationWithTitles = new ArrayList<>(conversationTitleMap.values());
-        Collections.reverse(conversationWithTitles);
+//        Collections.reverse(conversationWithTitles);
         return conversationWithTitles;
     }
 
@@ -120,6 +128,14 @@ public class ChatService {
 //                .user("Conversation: " + conversation)
 //                .call().content();
 //    }
+
+    private String generateTitleForConversation(String query) {
+        return ChatClient.builder(chatModel).build()
+                .prompt()
+                .system(titleGenerationResource)
+                .user(query)
+                .call().content();
+    }
 
     public void deleteConversation(String conversationId) {
         chatMemoryRepository.deleteByConversationId(conversationId);
