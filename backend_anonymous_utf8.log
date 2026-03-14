@@ -1,0 +1,122 @@
+﻿[INFO] Scanning for projects...
+Downloading from central: https://repo.maven.apache.org/maven2/io/github/git-commit-id/maven-metadata.xml
+Downloading from central: https://repo.maven.apache.org/maven2/org/flywaydb/maven-metadata.xml
+Downloading from central: https://repo.maven.apache.org/maven2/org/cyclonedx/maven-metadata.xml
+Downloading from central: https://repo.maven.apache.org/maven2/org/springframework/boot/maven-metadata.xml
+Progress (1): 243 B
+Progress (2): 243 B | 234 B
+Progress (3): 243 B | 234 B | 249 B
+Progress (4): 243 B | 234 B | 249 B | 255 B
+                                           
+Downloaded from central: https://repo.maven.apache.org/maven2/org/cyclonedx/maven-metadata.xml (243 B at 172 B/s)
+Downloaded from central: https://repo.maven.apache.org/maven2/org/springframework/boot/maven-metadata.xml (249 B at 177 B/s)
+Downloaded from central: https://repo.maven.apache.org/maven2/org/flywaydb/maven-metadata.xml (234 B at 166 B/s)
+Downloaded from central: https://repo.maven.apache.org/maven2/io/github/git-commit-id/maven-metadata.xml (255 B at 181 B/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/jooq/maven-metadata.xml
+Downloading from central: https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/maven-metadata.xml
+Downloading from central: https://repo.maven.apache.org/maven2/org/liquibase/maven-metadata.xml
+Downloading from central: https://repo.maven.apache.org/maven2/org/graalvm/buildtools/maven-metadata.xml
+Progress (1): 398 B
+Progress (2): 398 B | 375 B
+Progress (3): 398 B | 375 B | 394 B
+                                   
+Downloaded from central: https://repo.maven.apache.org/maven2/org/jooq/maven-metadata.xml (398 B at 8.1 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-metadata.xml
+Downloaded from central: https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/maven-metadata.xml (375 B at 7.1 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/mojo/maven-metadata.xml
+Downloaded from central: https://repo.maven.apache.org/maven2/org/liquibase/maven-metadata.xml (394 B at 6.7 kB/s)
+Progress (1): 4.6 kB
+Progress (1): 9.7 kB
+Progress (2): 9.7 kB | 3.1 kB
+Progress (2): 9.7 kB | 7.7 kB
+Progress (2): 14 kB | 7.7 kB 
+Progress (2): 14 kB | 12 kB 
+Progress (2): 14 kB | 17 kB
+Progress (2): 14 kB | 20 kB
+Progress (2): 14 kB | 21 kB
+Progress (3): 14 kB | 21 kB | 242 B
+                                   
+Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-metadata.xml (14 kB at 174 kB/s)
+Downloaded from central: https://repo.maven.apache.org/maven2/org/graalvm/buildtools/maven-metadata.xml (242 B at 1.7 kB/s)
+Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/mojo/maven-metadata.xml (21 kB at 181 kB/s)
+[INFO] 
+[INFO] ------------------------< ai.dhanush:chat-bot >-------------------------
+[INFO] Building chat-bot 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.0.3:run (default-cli) > test-compile @ chat-bot >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ chat-bot ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 5 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ chat-bot ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ chat-bot ---
+[INFO] skip non existing resourceDirectory C:\Users\dhanu\Documents\Dhanush Projects\AI Projects\Mar 2026\chat-bot\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ chat-bot ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:4.0.3:run (default-cli) < test-compile @ chat-bot <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:4.0.3:run (default-cli) @ chat-bot ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.3)
+
+2026-03-13T00:00:51.342+05:30  INFO 12176 --- [chat-bot] [           main] ai.dhanush.chat_bot.ChatBotApplication   : Starting ChatBotApplication using Java 17.0.12 with PID 12176 (C:\Users\dhanu\Documents\Dhanush Projects\AI Projects\Mar 2026\chat-bot\target\classes started by dhanush in C:\Users\dhanu\Documents\Dhanush Projects\AI Projects\Mar 2026\chat-bot)
+2026-03-13T00:00:51.347+05:30  INFO 12176 --- [chat-bot] [           main] ai.dhanush.chat_bot.ChatBotApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-03-13T00:00:51.495+05:30  INFO 12176 --- [chat-bot] [           main] .s.b.d.c.l.DockerComposeLifecycleManager : Using Docker Compose file C:\Users\dhanu\Documents\Dhanush Projects\AI Projects\Mar 2026\chat-bot\compose.yaml
+2026-03-13T00:00:53.766+05:30  INFO 12176 --- [chat-bot] [           main] .s.b.d.c.l.DockerComposeLifecycleManager : There are already Docker Compose services running, skipping startup
+2026-03-13T00:00:55.668+05:30  INFO 12176 --- [chat-bot] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-13T00:00:56.019+05:30  INFO 12176 --- [chat-bot] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 329 ms. Found 2 JPA repository interfaces.
+2026-03-13T00:00:57.244+05:30  INFO 12176 --- [chat-bot] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-03-13T00:00:57.274+05:30  INFO 12176 --- [chat-bot] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-13T00:00:57.275+05:30  INFO 12176 --- [chat-bot] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-03-13T00:00:57.514+05:30  INFO 12176 --- [chat-bot] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 3512 ms
+2026-03-13T00:00:58.027+05:30  INFO 12176 --- [chat-bot] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-03-13T00:00:58.229+05:30  INFO 12176 --- [chat-bot] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-03-13T00:00:59.608+05:30  INFO 12176 --- [chat-bot] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-13T00:00:59.701+05:30  INFO 12176 --- [chat-bot] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-13T00:01:00.059+05:30  INFO 12176 --- [chat-bot] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@40d370fa
+2026-03-13T00:01:00.062+05:30  INFO 12176 --- [chat-bot] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-13T00:01:00.267+05:30  INFO 12176 --- [chat-bot] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:5433/mydatabase_123?ApplicationName=chat-bot]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.11
+	Default catalog/schema: mydatabase_123/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-13T00:01:02.400+05:30  INFO 12176 --- [chat-bot] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-13T00:01:02.576+05:30  INFO 12176 --- [chat-bot] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-13T00:01:03.675+05:30  INFO 12176 --- [chat-bot] [           main] o.s.a.v.pgvector.PgVectorStore           : Using the vector table name: vector_store. Is empty: false
+2026-03-13T00:01:03.684+05:30  INFO 12176 --- [chat-bot] [           main] o.s.a.v.pgvector.PgVectorStore           : Initializing PGVectorStore schema for table: vector_store in schema: public
+2026-03-13T00:01:03.684+05:30  INFO 12176 --- [chat-bot] [           main] o.s.a.v.pgvector.PgVectorStore           : vectorTableValidationsEnabled false
+2026-03-13T00:01:04.653+05:30  INFO 12176 --- [chat-bot] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-13T00:01:05.299+05:30  INFO 12176 --- [chat-bot] [           main] a.d.chat_bot.security.FirebaseConfig     : Firebase initialized successfully with Application Default Credentials
+2026-03-13T00:01:05.430+05:30  WARN 12176 --- [chat-bot] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-13T00:01:05.469+05:30  WARN 12176 --- [chat-bot] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 5638a4ae-2418-4994-82a1-2fbb427f3f23
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-03-13T00:01:05.491+05:30  INFO 12176 --- [chat-bot] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-03-13T00:01:06.521+05:30  INFO 12176 --- [chat-bot] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-03-13T00:01:06.533+05:30  INFO 12176 --- [chat-bot] [           main] ai.dhanush.chat_bot.ChatBotApplication   : Started ChatBotApplication in 16.266 seconds (process running for 17.705)

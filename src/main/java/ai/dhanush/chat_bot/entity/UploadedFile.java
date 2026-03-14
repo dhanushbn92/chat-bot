@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 public class UploadedFile {
     @Id
     private String docId;
+    @jakarta.persistence.Column(length = 1024)
     private String fileName;
     private LocalDateTime uploadedAt;
 }

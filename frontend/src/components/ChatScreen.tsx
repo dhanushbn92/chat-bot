@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Conversation, Message } from '../types';
+import { useAuth } from '../AuthContext';
 import {
   createConversation,
   deleteConversation,
@@ -17,6 +18,7 @@ export default function ChatScreen() {
   const [sidebarLoading, setSidebarLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -25,18 +27,21 @@ export default function ChatScreen() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  const { getToken } = useAuth();
+
   // Load conversation list
   const loadConversations = useCallback(async () => {
     setSidebarLoading(true);
     try {
-      const data = await getConversations();
+      const token = await getToken();
+      const data = await getConversations(token || undefined);
       setConversations(data);
     } catch (e: unknown) {
       console.error(e);
     } finally {
       setSidebarLoading(false);
     }
-  }, []);
+  }, [getToken]);
 
   useEffect(() => {
     loadConversations();
@@ -48,19 +53,21 @@ export default function ChatScreen() {
     setHistoryLoading(true);
     setError(null);
     try {
-      const history = await getChatHistory(id);
+      const token = await getToken();
+      const history = await getChatHistory(id, token || undefined);
       setMessages(history);
     } catch (e: unknown) {
       setError('Failed to load conversation history.');
     } finally {
       setHistoryLoading(false);
     }
-  }, []);
+  }, [getToken]);
 
   // Create new conversation
   const handleNewChat = async () => {
     try {
-      const { conversationId } = await createConversation();
+      const token = await getToken();
+      const { conversationId } = await createConversation(token || undefined);
       await loadConversations();
       setMessages([]);
       setActiveId(conversationId);
@@ -73,7 +80,8 @@ export default function ChatScreen() {
   const handleDeleteConversation = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     try {
-      await deleteConversation(id);
+      const token = await getToken();
+      await deleteConversation(id, token || undefined);
       setConversations((prev) => prev.filter((c) => c.conversationId !== id));
       if (activeId === id) {
         setActiveId(null);
@@ -100,6 +108,7 @@ export default function ChatScreen() {
     setStreaming(true);
 
     try {
+      const token = await getToken();
       await sendMessage(activeId, userText, (chunk) => {
         setMessages((prev) => {
           const updated = [...prev];
@@ -109,7 +118,7 @@ export default function ChatScreen() {
           }
           return updated;
         });
-      });
+      }, token || undefined);
       // Refresh sidebar titles after response (AI generates title)
       loadConversations();
     } catch (e: unknown) {
@@ -128,17 +137,25 @@ export default function ChatScreen() {
   };
 
   return (
-    <div className="chat-screen">
+    <div className={`chat-screen ${isSidebarOpen ? 'sidebar-open' : ''}`}>
+      {/* ── Sidebar Mobile Overlay ── */}
+      {isSidebarOpen && (
+        <div 
+          className="sidebar-overlay" 
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
       {/* ── Sidebar ── */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
-          <span className="sidebar-title">Conversations</span>
-          <button className="btn-new-chat" onClick={handleNewChat} title="New Chat">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
+          <span className="sidebar-title">Your Reflections</span>
+          <button className="btn-new-chat" onClick={handleNewChat}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z" />
             </svg>
-            New Chat
+            Start New Journey
           </button>
         </div>
 
@@ -157,13 +174,10 @@ export default function ChatScreen() {
               <button
                 className="btn-delete-conv"
                 onClick={(e) => handleDeleteConversation(e, c.conversationId)}
-                title="Delete conversation"
+                title="Delete reflection"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="3 6 5 6 21 6" />
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                  <path d="M10 11v6M14 11v6" />
-                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                 </svg>
               </button>
             </div>
@@ -173,13 +187,25 @@ export default function ChatScreen() {
 
       {/* ── Chat Window ── */}
       <main className="chat-main">
+        {/* Mobile Sidebar Toggle */}
+        <button 
+          className="mobile-sidebar-toggle" 
+          onClick={() => setIsSidebarOpen(true)}
+          aria-label="Open reflections"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
         {!activeId ? (
           <div className="chat-empty">
-            <div className="chat-empty-icon">💬</div>
-            <h2>Reflection Guide</h2>
-            <p>Select a conversation or start a new one.</p>
+            <div className="chat-empty-icon">🕊️</div>
+            <h2>Quiet Your Mind</h2>
+            <p>Select a previous reflection or begin a new journey into your documents.</p>
             <button className="btn-primary" onClick={handleNewChat}>
-              Start New Chat
+              Begin Reflection
             </button>
           </div>
         ) : (
@@ -224,9 +250,8 @@ export default function ChatScreen() {
                 {streaming ? (
                   <span className="spinner" />
                 ) : (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <line x1="22" y1="2" x2="11" y2="13" />
-                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" />
                   </svg>
                 )}
               </button>

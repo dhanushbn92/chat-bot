@@ -1,0 +1,3 @@
+Google Auth is directly linked to Firebase.
+
+When required need to change Auth directly with Google Auth key and not use firebase auth.

@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import reactor.core.publisher.Flux;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -32,28 +33,45 @@ public class ChatService {
     private final VectorStore vectorStore;
     private final ChatModel chatModel;
     private final ChatMemoryRepository chatMemoryRepository;
-
-    private final TreeMap<String, ConversationWithTitle> conversationTitleMap = new TreeMap<>();
+    private final ai.dhanush.chat_bot.repository.ConversationRepository conversationRepository;
 
     @Value("classpath:prompts/rag-system-message.txt")
     private Resource ragResource;
     @Value("classpath:prompts/title-generation-message.txt")
     private Resource titleGenerationResource;
 
-    public String startConversation() {
+    public String startConversation(String userId) {
         String conversationId = UUID.randomUUID().toString();
+        
+        if (!"anonymousUser".equals(userId)) {
+            ai.dhanush.chat_bot.entity.Conversation conversation = ai.dhanush.chat_bot.entity.Conversation.builder()
+                    .conversationId(conversationId)
+                    .userId(userId)
+                    .title("New Journey")
+                    .createdAt(LocalDateTime.now())
+                    .build();
+            
+            conversationRepository.save(conversation);
+        }
+        
         chatMemoryRepository.saveAll(conversationId, new ArrayList<>());
         return conversationId;
     }
 
-    public Flux<String> retrieveAnswer(String conversationId, String query) {
-        log.info("Received query: {}", query);
+    public Flux<String> retrieveAnswer(String conversationId, String userId, String query) {
+        log.info("Received query for conversation {}: {}", conversationId, query);
+
+        ai.dhanush.chat_bot.entity.Conversation conversation = null;
+        if (!"anonymousUser".equals(userId)) {
+            // Verify ownership
+            conversation = conversationRepository
+                    .findByConversationIdAndUserId(conversationId, userId)
+                    .orElseThrow(() -> new RuntimeException("Conversation not found or access denied"));
+        }
 
         RetrievalAugmentationAdvisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor
                 .builder()
                 .documentRetriever(VectorStoreDocumentRetriever.builder()
-                        //Can add filter expression here to filter documents based on metadata
-                        //Or can add at the time of querying
                         .similarityThreshold(0.50)
                         .vectorStore(vectorStore)
                         .build())
@@ -75,13 +93,17 @@ public class ChatService {
                 .defaultSystem(ragResource)
                 .build();
 
-        if (!conversationTitleMap.containsKey(conversationId)||
-            conversationTitleMap.get(conversationId).title() == null ||
-            conversationTitleMap.get(conversationId).title().equalsIgnoreCase("New Chat")) {
+        if (conversation != null && (conversation.getTitle() == null || 
+            conversation.getTitle().equalsIgnoreCase("New Journey") ||
+            conversation.getTitle().equalsIgnoreCase("New Chat"))) {
             String title = generateTitleForConversation(query);
-            conversationTitleMap.put(conversationId, new ConversationWithTitle(conversationId, title));
+            // Truncate to ensure it fits in character varying(255)
+            if (title != null && title.length() > 250) {
+                title = title.substring(0, 247) + "...";
+            }
+            conversation.setTitle(title);
+            conversationRepository.save(conversation);
         }
-
 
         return chatClient.prompt()
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
@@ -89,7 +111,13 @@ public class ChatService {
                 .stream().content();
     }
 
-    public List<ConversationHistory> getConversationHistory(String conversationId) {
+    public List<ConversationHistory> getConversationHistory(String conversationId, String userId) {
+        if (!"anonymousUser".equals(userId)) {
+            // Verify ownership before returning history
+            conversationRepository.findByConversationIdAndUserId(conversationId, userId)
+                    .orElseThrow(() -> new RuntimeException("Access denied"));
+        }
+
         List<Message> byConversationId = chatMemoryRepository.findByConversationId(conversationId);
 
         return byConversationId.stream()
@@ -98,36 +126,14 @@ public class ChatService {
                 .collect(Collectors.toList());
     }
 
-    public List<ConversationWithTitle> getConversationIdWithTile() {
-//        List<String> conversationIds = chatMemoryRepository.findConversationIds();
-//        conversationIds.forEach(id-> {
-//            if (!conversationTitleMap.containsKey(id) ||
-//            conversationTitleMap.get(id).title() == null ||
-//            conversationTitleMap.get(id).title().equalsIgnoreCase("New Chat")) {
-//                String title = chatMemoryRepository.findByConversationId(id).get(0).getText();
-//                String title = generateTitleForConversation(chatMemoryRepository.findByConversationId(id));
-//                conversationTitleMap.put(id, new ConversationWithTitle(id, title));
-//            }
-//        });
-        List<ConversationWithTitle> conversationWithTitles = new ArrayList<>(conversationTitleMap.values());
-//        Collections.reverse(conversationWithTitles);
-        return conversationWithTitles;
+    public List<ConversationWithTitle> getConversationIdWithTile(String userId) {
+        if ("anonymousUser".equals(userId)) {
+            return Collections.emptyList();
+        }
+        return conversationRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                .map(c -> new ConversationWithTitle(c.getConversationId(), c.getTitle()))
+                .collect(Collectors.toList());
     }
-
-//    private String generateTitleForConversation(List<Message> messages) {
-//
-//        if (CollectionUtils.isEmpty(messages)) {
-//            return "New Chat";
-//        }
-//        String conversation = messages.stream().map(m -> m.getMessageType().getValue() + ": " + m.getText())
-//                .collect(Collectors.joining("\n"));
-//
-//        return ChatClient.builder(chatModel).build()
-//                .prompt()
-//                .system(titleGenerationResource)
-//                .user("Conversation: " + conversation)
-//                .call().content();
-//    }
 
     private String generateTitleForConversation(String query) {
         return ChatClient.builder(chatModel).build()
@@ -137,9 +143,13 @@ public class ChatService {
                 .call().content();
     }
 
-    public void deleteConversation(String conversationId) {
+    public void deleteConversation(String conversationId, String userId) {
+        ai.dhanush.chat_bot.entity.Conversation conversation = conversationRepository
+                .findByConversationIdAndUserId(conversationId, userId)
+                .orElseThrow(() -> new RuntimeException("Access denied"));
+
         chatMemoryRepository.deleteByConversationId(conversationId);
-        conversationTitleMap.remove(conversationId);
-        log.info("Deleted conversation with id: {}", conversationId);
+        conversationRepository.delete(conversation);
+        log.info("Deleted conversation with id: {} for user: {}", conversationId, userId);
     }
 }

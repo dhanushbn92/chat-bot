@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { KnowledgeDocument } from '../types';
+import { useAuth } from '../AuthContext';
 import { deleteDocument, getDocuments, uploadDocument } from '../api';
 
 export default function AdminScreen() {
@@ -10,17 +11,20 @@ export default function AdminScreen() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const { getToken } = useAuth();
+
   const loadDocuments = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await getDocuments();
+      const token = await getToken();
+      const data = await getDocuments(token || undefined);
       setDocuments(data);
     } catch (e: unknown) {
       setError('Failed to load knowledge base documents.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [getToken]);
 
   useEffect(() => {
     loadDocuments();
@@ -48,7 +52,8 @@ export default function AdminScreen() {
     setUploading(true);
     setError(null);
     try {
-      const msg = await uploadDocument(selectedFile);
+      const token = await getToken();
+      const msg = await uploadDocument(selectedFile, token || undefined);
       showSuccess(msg || 'Document uploaded successfully!');
       setSelectedFile(null);
       // Reset file input
@@ -66,7 +71,8 @@ export default function AdminScreen() {
     if (!window.confirm(`Are you sure you want to delete "${fileName}"?`)) return;
     setError(null);
     try {
-      const msg = await deleteDocument(docId);
+      const token = await getToken();
+      const msg = await deleteDocument(docId, token || undefined);
       showSuccess(msg || 'Document deleted successfully.');
       // Refresh the list from the server to ensure sync
       await loadDocuments();
@@ -87,20 +93,18 @@ export default function AdminScreen() {
 
   return (
     <div className="admin-screen">
-      <h1 className="admin-heading">Knowledge Base</h1>
-      <p className="admin-sub">Upload PDF documents to power the reflection guide's knowledge.</p>
+      <h1 className="admin-heading">Library of Wisdom</h1>
+      <p className="admin-sub">Curate the sacred documents that guide our collective reflection journey.</p>
 
       {/* ── Upload Card ── */}
       <div className="card upload-card">
         <h2 className="card-title">Upload Document</h2>
         <div className="upload-row">
           <label className="file-label" htmlFor="pdf-upload">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
             </svg>
-            {selectedFile ? selectedFile.name : 'Choose PDF…'}
+            {selectedFile ? selectedFile.name : 'Select Wisdom (PDF)…'}
             <input
               id="pdf-upload"
               type="file"
@@ -126,12 +130,12 @@ export default function AdminScreen() {
       {/* ── Documents Table ── */}
       <div className="card table-card">
         <h2 className="card-title">
-          Uploaded Documents
+          <span>Uploaded Documents</span>
           <button className="btn-icon refresh-btn" onClick={loadDocuments} title="Refresh" disabled={loading}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-              style={{ transform: loading ? 'rotate(360deg)' : undefined, transition: 'transform 0.6s' }}>
-              <polyline points="23 4 23 10 17 10" />
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
+              style={{ transform: loading ? 'rotate(360deg)' : undefined, transition: 'transform 0.8s ease-in-out' }}>
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <polyline points="21 3 21 8 16 8" />
             </svg>
           </button>
         </h2>
@@ -164,11 +168,8 @@ export default function AdminScreen() {
                         className="btn-delete-doc"
                         onClick={() => handleDelete(doc.docId, doc.fileName)}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                          <path d="M10 11v6M14 11v6" />
-                          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                         </svg>
                         Delete
                       </button>

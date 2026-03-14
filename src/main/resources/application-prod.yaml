@@ -1,0 +1,29 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+  docker:
+    compose:
+      enabled: false # Ensure docker-compose is disabled in production
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:postgres}?sslmode=require
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  ai:
+    openai:
+      api-key: ${SPRING_AI_OPENAI_API_KEY}
+      base-url: https://api.groq.com/openai
+    google:
+      genai:
+        embedding:
+          api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY}
+  jpa:
+    hibernate:
+      ddl-auto: update
+app:
+  admin:
+    emails: ${ADMIN_EMAILS:dhanushbn92@gmail.com,manjukesh@anaadi.org,smrithi@anaadi.org,soorya@anaadi.org}
+  vectorstore:
+    pgvector:
+      initialize-schema: true # Set to true to create the 'vector_store' table in Supabase on first run

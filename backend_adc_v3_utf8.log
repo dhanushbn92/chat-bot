@@ -1,0 +1,82 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< ai.dhanush:chat-bot >-------------------------
+[INFO] Building chat-bot 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.0.3:run (default-cli) > test-compile @ chat-bot >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ chat-bot ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 5 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ chat-bot ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ chat-bot ---
+[INFO] skip non existing resourceDirectory C:\Users\dhanu\Documents\Dhanush Projects\AI Projects\Mar 2026\chat-bot\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ chat-bot ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:4.0.3:run (default-cli) < test-compile @ chat-bot <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:4.0.3:run (default-cli) @ chat-bot ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.3)
+
+2026-03-12T23:37:53.733+05:30  INFO 10588 --- [chat-bot] [           main] ai.dhanush.chat_bot.ChatBotApplication   : Starting ChatBotApplication using Java 17.0.12 with PID 10588 (C:\Users\dhanu\Documents\Dhanush Projects\AI Projects\Mar 2026\chat-bot\target\classes started by dhanush in C:\Users\dhanu\Documents\Dhanush Projects\AI Projects\Mar 2026\chat-bot)
+2026-03-12T23:37:53.738+05:30  INFO 10588 --- [chat-bot] [           main] ai.dhanush.chat_bot.ChatBotApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-03-12T23:37:53.889+05:30  INFO 10588 --- [chat-bot] [           main] .s.b.d.c.l.DockerComposeLifecycleManager : Using Docker Compose file C:\Users\dhanu\Documents\Dhanush Projects\AI Projects\Mar 2026\chat-bot\compose.yaml
+2026-03-12T23:37:56.133+05:30  INFO 10588 --- [chat-bot] [           main] .s.b.d.c.l.DockerComposeLifecycleManager : There are already Docker Compose services running, skipping startup
+2026-03-12T23:37:58.228+05:30  INFO 10588 --- [chat-bot] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-12T23:37:58.542+05:30  INFO 10588 --- [chat-bot] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 294 ms. Found 2 JPA repository interfaces.
+2026-03-12T23:37:59.992+05:30  INFO 10588 --- [chat-bot] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-03-12T23:38:00.029+05:30  INFO 10588 --- [chat-bot] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-12T23:38:00.029+05:30  INFO 10588 --- [chat-bot] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-03-12T23:38:00.270+05:30  INFO 10588 --- [chat-bot] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 3882 ms
+2026-03-12T23:38:00.676+05:30  INFO 10588 --- [chat-bot] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-03-12T23:38:00.861+05:30  INFO 10588 --- [chat-bot] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-03-12T23:38:01.992+05:30  INFO 10588 --- [chat-bot] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-12T23:38:02.064+05:30  INFO 10588 --- [chat-bot] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-12T23:38:02.410+05:30  INFO 10588 --- [chat-bot] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7ac90dab
+2026-03-12T23:38:02.415+05:30  INFO 10588 --- [chat-bot] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-12T23:38:02.600+05:30  INFO 10588 --- [chat-bot] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:5433/mydatabase_123?ApplicationName=chat-bot]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.11
+	Default catalog/schema: mydatabase_123/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-03-12T23:38:04.539+05:30  INFO 10588 --- [chat-bot] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-12T23:38:04.677+05:30  INFO 10588 --- [chat-bot] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-12T23:38:05.803+05:30  INFO 10588 --- [chat-bot] [           main] o.s.a.v.pgvector.PgVectorStore           : Using the vector table name: vector_store. Is empty: false
+2026-03-12T23:38:05.819+05:30  INFO 10588 --- [chat-bot] [           main] o.s.a.v.pgvector.PgVectorStore           : Initializing PGVectorStore schema for table: vector_store in schema: public
+2026-03-12T23:38:05.819+05:30  INFO 10588 --- [chat-bot] [           main] o.s.a.v.pgvector.PgVectorStore           : vectorTableValidationsEnabled false
+2026-03-12T23:38:06.760+05:30  INFO 10588 --- [chat-bot] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-12T23:38:07.302+05:30  INFO 10588 --- [chat-bot] [           main] a.d.chat_bot.security.FirebaseConfig     : Firebase initialized successfully with Application Default Credentials
+2026-03-12T23:38:07.427+05:30  WARN 10588 --- [chat-bot] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-03-12T23:38:07.465+05:30  WARN 10588 --- [chat-bot] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: bc08ccef-7dc3-433a-93bc-b7fe5f9d8219
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-03-12T23:38:07.486+05:30  INFO 10588 --- [chat-bot] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-03-12T23:38:08.448+05:30  INFO 10588 --- [chat-bot] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-03-12T23:38:08.462+05:30  INFO 10588 --- [chat-bot] [           main] ai.dhanush.chat_bot.ChatBotApplication   : Started ChatBotApplication in 15.804 seconds (process running for 16.989)

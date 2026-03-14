@@ -8,12 +8,16 @@ const BASE_URL = '/api';
  * Upload a PDF document to the knowledge base.
  * POST /api/knowledge-base  (multipart/form-data, field: file)
  */
-export async function uploadDocument(file: File): Promise<string> {
+export async function uploadDocument(file: File, token?: string): Promise<string> {
   const formData = new FormData();
   formData.append('file', file);
 
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
   const res = await fetch(`${BASE_URL}/knowledge-base`, {
     method: 'POST',
+    headers: headers,
     body: formData,
   });
 
@@ -27,8 +31,13 @@ export async function uploadDocument(file: File): Promise<string> {
  * Fetch all uploaded documents.
  * GET /api/knowledge-base
  */
-export async function getDocuments(): Promise<KnowledgeDocument[]> {
-  const res = await fetch(`${BASE_URL}/knowledge-base`);
+export async function getDocuments(token?: string): Promise<KnowledgeDocument[]> {
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(`${BASE_URL}/knowledge-base`, {
+    headers: headers
+  });
   if (!res.ok) {
     throw new Error(`Failed to fetch documents (${res.status}): ${res.statusText}`);
   }
@@ -39,9 +48,13 @@ export async function getDocuments(): Promise<KnowledgeDocument[]> {
  * Delete a document by docId.
  * DELETE /api/knowledge-base?docId=<id>
  */
-export async function deleteDocument(docId: string): Promise<string> {
+export async function deleteDocument(docId: string, token?: string): Promise<string> {
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
   const res = await fetch(`${BASE_URL}/knowledge-base?docId=${encodeURIComponent(docId)}`, {
     method: 'DELETE',
+    headers: headers
   });
   if (!res.ok) {
     throw new Error(`Delete failed (${res.status}): ${res.statusText}`);
@@ -55,8 +68,14 @@ export async function deleteDocument(docId: string): Promise<string> {
  * Create a new conversation.
  * POST /api/chat/new  →  { conversationId: string }
  */
-export async function createConversation(): Promise<{ conversationId: string }> {
-  const res = await fetch(`${BASE_URL}/chat/new`, { method: 'POST' });
+export async function createConversation(token?: string): Promise<{ conversationId: string }> {
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(`${BASE_URL}/chat/new`, { 
+    method: 'POST',
+    headers: headers
+  });
   if (!res.ok) {
     throw new Error(`Failed to create conversation (${res.status}): ${res.statusText}`);
   }
@@ -72,12 +91,18 @@ export async function sendMessage(
   conversationId: string,
   userQuery: string,
   onChunk: (chunk: string) => void,
+  token?: string
 ): Promise<void> {
   const body = new URLSearchParams({ conversationId, query: userQuery });
 
+  const headers: Record<string, string> = { 
+    'Content-Type': 'application/x-www-form-urlencoded' 
+  };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
   const res = await fetch(`${BASE_URL}/chat`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: headers,
     body: body.toString(),
   });
 
@@ -103,8 +128,13 @@ export async function sendMessage(
  * Load message history for a conversation.
  * GET /api/chat/history/{conversationId}
  */
-export async function getChatHistory(conversationId: string): Promise<Message[]> {
-  const res = await fetch(`${BASE_URL}/chat/history/${encodeURIComponent(conversationId)}`);
+export async function getChatHistory(conversationId: string, token?: string): Promise<Message[]> {
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(`${BASE_URL}/chat/history/${encodeURIComponent(conversationId)}`, {
+    headers: headers
+  });
   if (!res.ok) {
     throw new Error(`Failed to fetch history (${res.status}): ${res.statusText}`);
   }
@@ -115,8 +145,13 @@ export async function getChatHistory(conversationId: string): Promise<Message[]>
  * List all conversations.
  * GET /api/chat  →  [{ conversationId, title }]
  */
-export async function getConversations(): Promise<Conversation[]> {
-  const res = await fetch(`${BASE_URL}/chat`);
+export async function getConversations(token?: string): Promise<Conversation[]> {
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(`${BASE_URL}/chat`, {
+    headers: headers
+  });
   if (!res.ok) {
     throw new Error(`Failed to fetch conversations (${res.status}): ${res.statusText}`);
   }
@@ -127,11 +162,16 @@ export async function getConversations(): Promise<Conversation[]> {
  * Delete a conversation.
  * DELETE /api/chat  (application/x-www-form-urlencoded, body: conversationId=<id>)
  */
-export async function deleteConversation(conversationId: string): Promise<string> {
+export async function deleteConversation(conversationId: string, token?: string): Promise<string> {
   const body = new URLSearchParams({ conversationId });
+  const headers: Record<string, string> = { 
+    'Content-Type': 'application/x-www-form-urlencoded' 
+  };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
   const res = await fetch(`${BASE_URL}/chat`, {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: headers,
     body: body.toString(),
   });
   if (!res.ok) {
