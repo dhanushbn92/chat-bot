@@ -22,7 +22,7 @@ import java.util.List;
 @Component
 public class FirebaseTokenFilter extends OncePerRequestFilter {
 
-    @Value("${app.admin.emails:dhanushbn92@gmail.com,manjukesh@anaadi.org,smrithi@anaadi.org,soorya@anaadi.org}")
+    @Value("${app.admin.emails:dhanushbn92@gmail.com}")
     private String adminEmailsStream;
 
     @Override

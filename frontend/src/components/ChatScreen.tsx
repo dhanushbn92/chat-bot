@@ -27,7 +27,7 @@ export default function ChatScreen() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const { getToken } = useAuth();
+  const { getToken, getGoogleAccessToken } = useAuth();
 
   // Load conversation list
   const loadConversations = useCallback(async () => {
@@ -109,6 +109,7 @@ export default function ChatScreen() {
 
     try {
       const token = await getToken();
+      const googleAccessToken = getGoogleAccessToken() || undefined;
       await sendMessage(activeId, userText, (chunk) => {
         setMessages((prev) => {
           const updated = [...prev];
@@ -118,7 +119,7 @@ export default function ChatScreen() {
           }
           return updated;
         });
-      }, token || undefined);
+      }, token || undefined, googleAccessToken);
       // Refresh sidebar titles after response (AI generates title)
       loadConversations();
     } catch (e: unknown) {

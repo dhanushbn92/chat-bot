@@ -4,7 +4,7 @@ import ai.dhanush.chat_bot.response.ConversationHistory;
 import ai.dhanush.chat_bot.response.ConversationWithTitle;
 import ai.dhanush.chat_bot.service.ChatService;
 import lombok.RequiredArgsConstructor;
-import org.apache.tika.utils.StringUtils;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -23,10 +23,20 @@ public class ChatController {
     public Map<String, String> createConversation(Principal principal) {
         return Map.of("conversationId", chatService.startConversation(getUserId(principal)));
     }
-    
+
     @PostMapping
-    public Flux<String> chat(@RequestParam String conversationId, @RequestParam String query, Principal principal) {
-        return chatService.retrieveAnswer(conversationId, getUserId(principal), query);
+    public Flux<String> chat(
+            @RequestParam String conversationId,
+            @RequestParam String query,
+            @RequestHeader(value = "X-Google-Access-Token", required = false) String googleAccessToken,
+            Principal principal,
+            Authentication authentication) {
+        return chatService.retrieveAnswer(
+                conversationId,
+                getUserId(principal),
+                query,
+                googleAccessToken,
+                isAdmin(authentication));
     }
 
     @GetMapping("/history/{conversationId}")
@@ -47,5 +57,10 @@ public class ChatController {
 
     private String getUserId(Principal principal) {
         return principal != null ? principal.getName() : "anonymousUser";
+    }
+
+    private boolean isAdmin(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 }

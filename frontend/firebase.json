@@ -1,6 +1,5 @@
 {
   "hosting": {
-    "site": "reflection-guide",
     "public": "dist",
     "ignore": [
       "firebase.json",
@@ -11,7 +10,7 @@
       {
         "source": "/api/**",
         "run": {
-          "serviceId": "reflection-guide-backend",
+          "serviceId": "dhanush-chat-bot-backend",
           "region": "us-central1"
         }
       },

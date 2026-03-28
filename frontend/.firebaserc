@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "chat-bot-d4564"
-  }
+    "default": "dhanush-chat-bot"
+  },
+  "targets": {},
+  "etags": {}
 }

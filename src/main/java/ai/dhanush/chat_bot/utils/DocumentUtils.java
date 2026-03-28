@@ -10,19 +10,22 @@ import java.util.stream.Collectors;
 
 public class DocumentUtils {
 
-    public static List<Document> getDocsFromPdf(Resource resource, String docId, String fileName) {
+    public static List<Document> getDocsFromPdf(Resource resource, String docId, String fileName, String visibility) {
         TikaDocumentReader tikaDocumentReader = new TikaDocumentReader(resource);
         List<Document> rawDocs = tikaDocumentReader.read();
         List<Document> docAfterSplitting = splitDocs(rawDocs);
-        return enrichMetadataWithDocDetails(docId, fileName, docAfterSplitting);
+        return enrichMetadataWithDocDetails(docId, fileName, visibility, docAfterSplitting);
     }
 
     private static List<Document> enrichMetadataWithDocDetails(String docId,
                                                                String fileName,
+                                                               String visibility,
                                                                List<Document> docAfterSplitting) {
-        return docAfterSplitting.stream().peek(docs -> {
-            docs.getMetadata().put("docId", docId);
-            docs.getMetadata().put("fileName", fileName);
+        return docAfterSplitting.stream().peek(doc -> {
+            doc.getMetadata().put("docId", docId);
+            doc.getMetadata().put("fileName", fileName);
+            // Stored as string in PGVector JSONB metadata for filter expressions
+            doc.getMetadata().put("visibility", visibility);
         }).collect(Collectors.toList());
     }
 

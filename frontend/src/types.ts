@@ -14,4 +14,5 @@ export interface KnowledgeDocument {
   fileName: string;
   docId: string;
   uploadedAt: string;
+  visibility: 'public' | 'private';
 }

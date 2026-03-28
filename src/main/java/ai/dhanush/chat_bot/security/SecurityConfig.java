@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/chat/new").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/chat").permitAll()
                 .requestMatchers("/api/chat/**").authenticated()
-                .requestMatchers("/api/knowledge-base/**").hasRole("ADMIN")
+                .requestMatchers("/api/knowledge-base", "/api/knowledge-base/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(firebaseTokenFilter, UsernamePasswordAuthenticationFilter.class);

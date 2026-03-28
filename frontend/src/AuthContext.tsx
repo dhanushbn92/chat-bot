@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { User, onAuthStateChanged, signInWithPopup, signOut, GoogleAuthProvider } from 'firebase/auth';
 import { auth, googleProvider } from './firebase';
 
 interface AuthContextType {
@@ -9,20 +9,23 @@ interface AuthContextType {
   login: () => Promise<void>;
   logout: () => Promise<void>;
   getToken: () => Promise<string | null>;
+  getGoogleAccessToken: () => string | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const GOOGLE_ACCESS_TOKEN_KEY = 'google_access_token';
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  
-  // Update this email if you want to add more admins
+
+  // Update this list if you want to add more admins
   const ADMIN_EMAILS = [
-    'dhanushbn92@gmail.com',
-    'manjukesh@anaadi.org',
-    'smrithi@anaadi.org',
-    'soorya@anaadi.org'
+//     'manjukesh@anaadi.org',
+//     'smrithi@anaadi.org',
+//     'soorya@anaadi.org',
+    'dhanushbn92@gmail.com'
   ];
 
   useEffect(() => {
@@ -36,7 +39,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async () => {
     try {
       console.log("Starting Google Login...");
-      await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
+      // Extract the Google OAuth access token — needed for Google Calendar API
+      const credential = GoogleAuthProvider.credentialFromResult(result);
+      if (credential?.accessToken) {
+        sessionStorage.setItem(GOOGLE_ACCESS_TOKEN_KEY, credential.accessToken);
+        console.log("Google access token stored for Calendar access.");
+      } else {
+        console.warn("No Google access token returned — Calendar features may not work.");
+      }
       console.log("Login success");
     } catch (error: any) {
       console.error("Login failed. Error details:", error.code, error.message);
@@ -51,6 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = async () => {
     try {
       console.log("Logging out...");
+      sessionStorage.removeItem(GOOGLE_ACCESS_TOKEN_KEY);
       await signOut(auth);
       console.log("Logged out successfully");
       // Force reload to clear any local state/cache if needed
@@ -65,10 +77,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return await user.getIdToken();
   };
 
+  const getGoogleAccessToken = () => {
+    return sessionStorage.getItem(GOOGLE_ACCESS_TOKEN_KEY);
+  };
+
   const isAdmin = user ? ADMIN_EMAILS.includes(user.email || '') : false;
 
   return (
-    <AuthContext.Provider value={{ user, loading, isAdmin, login, logout, getToken }}>
+    <AuthContext.Provider value={{ user, loading, isAdmin, login, logout, getToken, getGoogleAccessToken }}>
       {children}
     </AuthContext.Provider>
   );

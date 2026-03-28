@@ -6,6 +6,7 @@ import { deleteDocument, getDocuments, uploadDocument } from '../api';
 export default function AdminScreen() {
   const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -53,9 +54,10 @@ export default function AdminScreen() {
     setError(null);
     try {
       const token = await getToken();
-      const msg = await uploadDocument(selectedFile, token || undefined);
+      const msg = await uploadDocument(selectedFile, token || undefined, visibility);
       showSuccess(msg || 'Document uploaded successfully!');
       setSelectedFile(null);
+      setVisibility('public');
       // Reset file input
       const input = document.getElementById('pdf-upload') as HTMLInputElement;
       if (input) input.value = '';
@@ -74,7 +76,6 @@ export default function AdminScreen() {
       const token = await getToken();
       const msg = await deleteDocument(docId, token || undefined);
       showSuccess(msg || 'Document deleted successfully.');
-      // Refresh the list from the server to ensure sync
       await loadDocuments();
     } catch (e: any) {
       console.error('Delete error:', e);
@@ -123,6 +124,28 @@ export default function AdminScreen() {
           </button>
         </div>
 
+        {/* ── Visibility Toggle ── */}
+        <div className="visibility-toggle">
+          <span className="visibility-label">Visibility:</span>
+          <button
+            className={`visibility-btn ${visibility === 'public' ? 'active' : ''}`}
+            onClick={() => setVisibility('public')}
+            title="Accessible to all users"
+          >
+            🌍 Public
+          </button>
+          <button
+            className={`visibility-btn ${visibility === 'private' ? 'active private' : ''}`}
+            onClick={() => setVisibility('private')}
+            title="Accessible to admins only"
+          >
+            🔒 Private
+          </button>
+        </div>
+        {visibility === 'private' && (
+          <p className="visibility-hint">This document will only be shown to admin users during chat.</p>
+        )}
+
         {error && <div className="alert alert-error">{error}</div>}
         {successMsg && <div className="alert alert-success">{successMsg}</div>}
       </div>
@@ -150,6 +173,7 @@ export default function AdminScreen() {
               <thead>
                 <tr>
                   <th>File Name</th>
+                  <th>Visibility</th>
                   <th>Document ID</th>
                   <th>Uploaded At</th>
                   <th>Actions</th>
@@ -160,6 +184,11 @@ export default function AdminScreen() {
                   <tr key={doc.docId}>
                     <td>
                       <span className="file-icon">📄</span> {doc.fileName}
+                    </td>
+                    <td>
+                      <span className={`visibility-badge ${doc.visibility === 'private' ? 'badge-private' : 'badge-public'}`}>
+                        {doc.visibility === 'private' ? '🔒 Private' : '🌍 Public'}
+                      </span>
                     </td>
                     <td className="doc-id">{doc.docId}</td>
                     <td>{formatDate(doc.uploadedAt)}</td>

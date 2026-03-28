@@ -8,9 +8,10 @@ const BASE_URL = '/api';
  * Upload a PDF document to the knowledge base.
  * POST /api/knowledge-base  (multipart/form-data, field: file)
  */
-export async function uploadDocument(file: File, token?: string): Promise<string> {
+export async function uploadDocument(file: File, token?: string, visibility: 'public' | 'private' = 'public'): Promise<string> {
   const formData = new FormData();
   formData.append('file', file);
+  formData.append('visibility', visibility);
 
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -91,7 +92,8 @@ export async function sendMessage(
   conversationId: string,
   userQuery: string,
   onChunk: (chunk: string) => void,
-  token?: string
+  token?: string,
+  googleAccessToken?: string
 ): Promise<void> {
   const body = new URLSearchParams({ conversationId, query: userQuery });
 
@@ -99,6 +101,7 @@ export async function sendMessage(
     'Content-Type': 'application/x-www-form-urlencoded' 
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (googleAccessToken) headers['X-Google-Access-Token'] = googleAccessToken;
 
   const res = await fetch(`${BASE_URL}/chat`, {
     method: 'POST',

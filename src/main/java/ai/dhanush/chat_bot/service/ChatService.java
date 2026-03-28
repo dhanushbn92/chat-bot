@@ -2,6 +2,8 @@ package ai.dhanush.chat_bot.service;
 
 import ai.dhanush.chat_bot.response.ConversationHistory;
 import ai.dhanush.chat_bot.response.ConversationWithTitle;
+import ai.dhanush.chat_bot.tools.GoogleCalendarTool;
+import ai.dhanush.chat_bot.tools.TimeTool;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -15,15 +17,16 @@ import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 import reactor.core.publisher.Flux;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
@@ -58,8 +61,8 @@ public class ChatService {
         return conversationId;
     }
 
-    public Flux<String> retrieveAnswer(String conversationId, String userId, String query) {
-        log.info("Received query for conversation {}: {}", conversationId, query);
+    public Flux<String> retrieveAnswer(String conversationId, String userId, String query, String googleAccessToken, boolean isAdmin) {
+        log.info("Received query for conversation {}: {} (admin={})", conversationId, query, isAdmin);
 
         ai.dhanush.chat_bot.entity.Conversation conversation = null;
         if (!"anonymousUser".equals(userId)) {
@@ -69,12 +72,22 @@ public class ChatService {
                     .orElseThrow(() -> new RuntimeException("Conversation not found or access denied"));
         }
 
+        // Non-admins only see public documents; admins see everything
+        VectorStoreDocumentRetriever.Builder retrieverBuilder = VectorStoreDocumentRetriever.builder()
+                .similarityThreshold(0.50)
+                .topK(2)
+                .vectorStore(vectorStore);
+
+        if (!isAdmin) {
+            retrieverBuilder.filterExpression(
+                    new Filter.Expression(Filter.ExpressionType.EQ,
+                            new Filter.Key("visibility"),
+                            new Filter.Value("public")));
+        }
+
         RetrievalAugmentationAdvisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor
                 .builder()
-                .documentRetriever(VectorStoreDocumentRetriever.builder()
-                        .similarityThreshold(0.50)
-                        .vectorStore(vectorStore)
-                        .build())
+                .documentRetriever(retrieverBuilder.build())
                 .queryAugmenter(ContextualQueryAugmenter.builder()
                         .allowEmptyContext(true)
                         .build())
@@ -82,20 +95,22 @@ public class ChatService {
 
         ChatMemory chatMemory = MessageWindowChatMemory.builder()
                 .chatMemoryRepository(chatMemoryRepository)
-                .maxMessages(10)
+                .maxMessages(4)
                 .build();
 
         MessageChatMemoryAdvisor chatMemoryAdvisor = MessageChatMemoryAdvisor
                 .builder(chatMemory).build();
 
-        ChatClient chatClient = ChatClient.builder(chatModel)
+        log.info("Configuring ChatClient with tools. Token present: {}", (googleAccessToken != null && !googleAccessToken.isBlank()));
+        ChatClient.Builder chatClientBuilder = ChatClient.builder(chatModel)
                 .defaultAdvisors(chatMemoryAdvisor, retrievalAugmentationAdvisor)
+                .defaultAdvisors(new org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor())
                 .defaultSystem(ragResource)
-                .build();
+                .defaultTools(new TimeTool(), new GoogleCalendarTool(googleAccessToken));
 
-        if (conversation != null && (conversation.getTitle() == null || 
-            conversation.getTitle().equalsIgnoreCase("New Journey") ||
-            conversation.getTitle().equalsIgnoreCase("New Chat"))) {
+        if (conversation != null && (conversation.getTitle() == null ||
+                conversation.getTitle().equalsIgnoreCase("New Journey") ||
+                conversation.getTitle().equalsIgnoreCase("New Chat"))) {
             String title = generateTitleForConversation(query);
             // Truncate to ensure it fits in character varying(255)
             if (title != null && title.length() > 250) {
@@ -105,7 +120,7 @@ public class ChatService {
             conversationRepository.save(conversation);
         }
 
-        return chatClient.prompt()
+        return chatClientBuilder.build().prompt()
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .user(query)
                 .stream().content();

@@ -1,8 +1,6 @@
 package ai.dhanush.chat_bot.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,7 +17,16 @@ import java.time.LocalDateTime;
 public class UploadedFile {
     @Id
     private String docId;
-    @jakarta.persistence.Column(length = 1024)
+    @Column(length = 1024)
     private String fileName;
     private LocalDateTime uploadedAt;
+    /** "public" = accessible to all users, "private" = accessible to admins only */
+    @Builder.Default
+    @Column(nullable = true)
+    private String visibility = "public";
+
+    public String getVisibility() {
+        return visibility == null ? "public" : visibility;
+    }
 }
+

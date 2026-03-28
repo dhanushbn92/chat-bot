@@ -29,24 +29,36 @@ public class KnowledgeBaseService {
         vectorStore.add(documents);
     }
 
-    public void addDocuments(Resource resource) {
+    /**
+     * Ingests a PDF resource into the vector store with the given visibility.
+     *
+     * @param resource   the PDF resource
+     * @param visibility "public" (all users) or "private" (admin only)
+     */
+    public void addDocuments(Resource resource, String visibility) {
+        String safeVisibility = "private".equalsIgnoreCase(visibility) ? "private" : "public";
         String filename = resource.getFilename();
         String docId = UUID.randomUUID().toString();
-        List<Document> documents = DocumentUtils.getDocsFromPdf(resource,
-                docId, filename);
+
+        List<Document> documents = DocumentUtils.getDocsFromPdf(resource, docId, filename, safeVisibility);
         addDocuments(documents);
 
-        //Doc metadata in postgresql
         uploadedFileRepository.save(UploadedFile
                 .builder()
                 .fileName(filename)
                 .docId(docId)
                 .uploadedAt(LocalDateTime.now())
+                .visibility(safeVisibility)
                 .build());
+
+        log.info("Added document '{}' with visibility '{}' and docId '{}'", filename, safeVisibility, docId);
     }
 
     public List<UploadedFile> getAllUploadedFiles() {
-        return uploadedFileRepository.findAll();
+        log.info("Querying repository for all uploaded files...");
+        List<UploadedFile> files = uploadedFileRepository.findAll();
+        log.info("Repository returned {} files", files.size());
+        return files;
     }
 
     @Transactional

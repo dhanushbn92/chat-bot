@@ -18,7 +18,7 @@ public class FirebaseConfig {
         if (FirebaseApp.getApps().isEmpty()) {
             FirebaseOptions options = FirebaseOptions.builder()
                     .setCredentials(GoogleCredentials.getApplicationDefault())
-                    .setProjectId("chat-bot-d4564")
+                    .setProjectId("dhanush-chat-bot")
                     .build();
 
             FirebaseApp.initializeApp(options);
